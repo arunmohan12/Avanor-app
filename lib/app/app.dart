@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'routing/app_router.dart';
 import 'theme/app_theme.dart';
 
 class AvanorApp extends StatelessWidget {
@@ -7,16 +8,13 @@ class AvanorApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
+    return MaterialApp.router(
       debugShowCheckedModeBanner: false,
       title: 'Avanor',
       theme: AppTheme.light,
       darkTheme: AppTheme.dark,
       themeMode: ThemeMode.system,
-      home: Scaffold(
-        appBar: AppBar(title: const Text('Avanor')),
-        body: const Center(child: Text('Welcome to Avanor')),
-      ),
+      routerConfig: appRouter,
     );
   }
 }
