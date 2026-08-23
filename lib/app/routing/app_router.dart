@@ -7,6 +7,7 @@ import '../../features/home/presentation/screens/home_screen.dart';
 import '../../features/leads/presentation/screens/leads_screen.dart';
 import '../shell/app_shell.dart';
 import 'app_routes.dart';
+import '../../features/auth/data/repositories/auth_repository.dart';
 
 final GoRouter appRouter = GoRouter(
   initialLocation: AppRoutes.login,
@@ -15,7 +16,7 @@ final GoRouter appRouter = GoRouter(
       path: AppRoutes.login,
       builder: (context, state) {
         return ChangeNotifierProvider(
-          create: (_) => LoginViewModel(),
+          create: (context) => LoginViewModel(context.read<AuthRepository>()),
           child: const LoginScreen(),
         );
       },

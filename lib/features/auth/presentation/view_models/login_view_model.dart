@@ -1,6 +1,12 @@
 import 'package:flutter/foundation.dart';
 
+import '../../data/repositories/auth_repository.dart';
+
 class LoginViewModel extends ChangeNotifier {
+  LoginViewModel(this._authRepository);
+
+  final AuthRepository _authRepository;
+
   bool _isLoading = false;
   String? _errorMessage;
 
@@ -12,9 +18,7 @@ class LoginViewModel extends ChangeNotifier {
     _errorMessage = null;
 
     try {
-      // Temporary simulation.
-      // Laravel authentication will replace this later.
-      await Future<void>.delayed(const Duration(seconds: 1));
+      await _authRepository.signIn(email: email, password: password);
 
       return true;
     } catch (_) {
