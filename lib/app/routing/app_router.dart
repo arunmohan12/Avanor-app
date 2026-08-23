@@ -1,22 +1,24 @@
 import 'package:go_router/go_router.dart';
+import 'package:provider/provider.dart';
 
+import '../../features/auth/presentation/screens/login_screen.dart';
+import '../../features/auth/presentation/view_models/login_view_model.dart';
 import '../../features/home/presentation/screens/home_screen.dart';
 import '../../features/leads/presentation/screens/leads_screen.dart';
-import '../../features/auth/presentation/screens/login_screen.dart';
 import '../shell/app_shell.dart';
-
-abstract final class AppRoutes {
-  static const String home = '/';
-  static const String login = '/login';
-  static const String leads = '/leads';
-}
+import 'app_routes.dart';
 
 final GoRouter appRouter = GoRouter(
   initialLocation: AppRoutes.login,
   routes: [
     GoRoute(
       path: AppRoutes.login,
-      builder: (context, state) => const LoginScreen(),
+      builder: (context, state) {
+        return ChangeNotifierProvider(
+          create: (_) => LoginViewModel(),
+          child: const LoginScreen(),
+        );
+      },
     ),
     StatefulShellRoute.indexedStack(
       builder: (context, state, navigationShell) {
