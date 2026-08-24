@@ -1,4 +1,4 @@
-package com.avanorcap.avanor_mobile
+package com.avanorcap.app
 
 import io.flutter.embedding.android.FlutterActivity
 

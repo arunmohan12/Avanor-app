@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "802604043160",
+    "project_id": "avanorcap-prod-2026-24902",
+    "storage_bucket": "avanorcap-prod-2026-24902.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:802604043160:android:9e68fa781cbbc499a7f9ed",
+        "android_client_info": {
+          "package_name": "com.avanorcap.app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBBOYZ-fvQM8fCWcI24xG3KhfCH2TCYhQk"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

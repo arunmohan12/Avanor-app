@@ -16,6 +16,11 @@ import '../features/leads/data/repositories/lead_repository.dart';
 import '../features/leads/data/services/api_lead_service.dart';
 import '../features/leads/data/services/lead_service.dart';
 
+import 'package:firebase_messaging/firebase_messaging.dart';
+
+import '../core/notifications/push_notification_service.dart';
+import '../core/notifications/device_token_api_service.dart';
+
 class AvanorApp extends StatelessWidget {
   const AvanorApp({super.key});
 
@@ -43,7 +48,31 @@ class AvanorApp extends StatelessWidget {
             return ApiAuthService(client);
           },
         ),
-
+        ProxyProvider<http.Client, DeviceTokenApiService>(
+          update: (_, client, _) {
+            return DeviceTokenApiService(client);
+          },
+        ),
+        Provider<FirebaseMessaging>(create: (_) => FirebaseMessaging.instance),
+        ProxyProvider3<
+          FirebaseMessaging,
+          DeviceTokenApiService,
+          SecureStorage,
+          PushNotificationService
+        >(
+          update:
+              (_, messaging, deviceTokenApiService, secureStorage, previous) {
+                return previous ??
+                    PushNotificationService(
+                      messaging,
+                      deviceTokenApiService,
+                      secureStorage,
+                    );
+              },
+          dispose: (_, service) {
+            service.dispose();
+          },
+        ),
         ProxyProvider2<AuthService, SecureStorage, AuthRepository>(
           update: (_, authService, secureStorage, _) {
             return AuthRepository(authService, secureStorage);
@@ -51,10 +80,10 @@ class AvanorApp extends StatelessWidget {
         ),
 
         ChangeNotifierProvider<AuthSessionViewModel>(
-          create: (context) {
-            return AuthSessionViewModel(context.read<AuthRepository>())
-              ..initialize();
-          },
+          create: (context) => AuthSessionViewModel(
+            context.read<AuthRepository>(),
+            context.read<PushNotificationService>(),
+          )..initialize(),
         ),
 
         ProxyProvider<http.Client, LeadService>(
@@ -83,7 +112,6 @@ class _AppView extends StatefulWidget {
 
 class _AppViewState extends State<_AppView> {
   GoRouter? _router;
-
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
