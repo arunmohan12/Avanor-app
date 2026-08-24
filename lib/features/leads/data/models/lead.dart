@@ -1,3 +1,23 @@
+enum LeadStatus {
+  newLead('new', 'New'),
+  contacted('contacted', 'Contacted'),
+  qualified('qualified', 'Qualified'),
+  won('won', 'Won'),
+  lost('lost', 'Lost');
+
+  const LeadStatus(this.value, this.label);
+
+  final String value;
+  final String label;
+
+  static LeadStatus fromValue(String? value) {
+    return LeadStatus.values.firstWhere(
+      (status) => status.value == value,
+      orElse: () => LeadStatus.newLead,
+    );
+  }
+}
+
 final class LeadRelatedEntity {
   const LeadRelatedEntity({required this.id, required this.name});
 
@@ -26,6 +46,7 @@ final class Lead {
     required this.property,
     required this.createdAt,
     required this.updatedAt,
+    required this.status,
   });
 
   final int id;
@@ -36,7 +57,7 @@ final class Lead {
   final String? message;
   final String? source;
   final String? pageUrl;
-
+  final LeadStatus status;
   final LeadRelatedEntity? developer;
   final LeadRelatedEntity? property;
 
@@ -52,6 +73,7 @@ final class Lead {
       budget: json['budget']?.toString(),
       message: json['message']?.toString(),
       source: json['source']?.toString(),
+      status: LeadStatus.fromValue(json['status']?.toString()),
       pageUrl: json['page_url']?.toString(),
       developer: _parseRelatedEntity(json['developer']),
       property: _parseRelatedEntity(json['property']),

@@ -34,4 +34,19 @@ final class LeadRepository {
 
     return token;
   }
+
+  Future<Lead> updateLead({
+    required int id,
+    required LeadStatus status,
+    required String? message,
+  }) async {
+    final token = await _requireAccessToken();
+
+    return _leadService.updateLead(
+      token: token,
+      id: id,
+      status: status,
+      message: message,
+    );
+  }
 }

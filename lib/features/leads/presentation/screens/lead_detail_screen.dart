@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 
 import '../../../../core/launcher/external_launcher.dart';
 import '../view_models/lead_detail_view_model.dart';
+import '../../data/models/lead.dart';
 
 class LeadDetailScreen extends StatelessWidget {
   const LeadDetailScreen({super.key});
@@ -48,7 +49,9 @@ class LeadDetailScreen extends StatelessWidget {
         ],
 
         const SizedBox(height: 32),
+        _LeadCrmEditor(lead: lead, viewModel: viewModel),
 
+        const SizedBox(height: 32),
         _LeadDetailRow(label: 'Phone', value: lead.phone),
         _LeadDetailRow(label: 'Email', value: lead.email),
         _LeadDetailRow(label: 'Property', value: lead.property?.name),
@@ -128,6 +131,138 @@ class _LeadContactActions extends StatelessWidget {
   void _showError(BuildContext context, String message) {
     ScaffoldMessenger.of(context)
         .showSnackBar(SnackBar(content: Text(message)));
+  }
+}
+
+class _LeadCrmEditor extends StatefulWidget {
+  const _LeadCrmEditor({required this.lead, required this.viewModel});
+
+  final Lead lead;
+  final LeadDetailViewModel viewModel;
+
+  @override
+  State<_LeadCrmEditor> createState() => _LeadCrmEditorState();
+}
+
+class _LeadCrmEditorState extends State<_LeadCrmEditor> {
+  late final TextEditingController _messageController;
+
+  late LeadStatus _status;
+
+  @override
+  void initState() {
+    super.initState();
+
+    _status = widget.lead.status;
+
+    _messageController = TextEditingController(text: widget.lead.message ?? '');
+  }
+
+  @override
+  void didUpdateWidget(covariant _LeadCrmEditor oldWidget) {
+    super.didUpdateWidget(oldWidget);
+
+    if (oldWidget.lead.updatedAt != widget.lead.updatedAt) {
+      _status = widget.lead.status;
+
+      _messageController.text = widget.lead.message ?? '';
+    }
+  }
+
+  @override
+  void dispose() {
+    _messageController.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Text('Lead Management', style: Theme.of(context).textTheme.titleMedium),
+
+        const SizedBox(height: 16),
+
+        DropdownButtonFormField<LeadStatus>(
+          initialValue: _status,
+          decoration: const InputDecoration(
+            labelText: 'Status',
+            border: OutlineInputBorder(),
+          ),
+          items: LeadStatus.values.map((status) {
+            return DropdownMenuItem(value: status, child: Text(status.label));
+          }).toList(),
+          onChanged: widget.viewModel.isSaving
+              ? null
+              : (status) {
+                  if (status == null) {
+                    return;
+                  }
+
+                  setState(() {
+                    _status = status;
+                  });
+                },
+        ),
+
+        const SizedBox(height: 16),
+
+        TextField(
+          controller: _messageController,
+          enabled: !widget.viewModel.isSaving,
+          minLines: 4,
+          maxLines: 8,
+          maxLength: 5000,
+          decoration: const InputDecoration(
+            labelText: 'Note',
+            hintText: 'Add notes about this lead...',
+            alignLabelWithHint: true,
+            border: OutlineInputBorder(),
+          ),
+        ),
+
+        const SizedBox(height: 8),
+
+        FilledButton(
+          onPressed: widget.viewModel.isSaving ? null : _save,
+          child: widget.viewModel.isSaving
+              ? const SizedBox(
+                  width: 20,
+                  height: 20,
+                  child: CircularProgressIndicator(strokeWidth: 2),
+                )
+              : const Text('Save Changes'),
+        ),
+      ],
+    );
+  }
+
+  Future<void> _save() async {
+    final success = await widget.viewModel.save(
+      status: _status,
+      message: _messageController.text,
+    );
+
+    if (!mounted) {
+      return;
+    }
+
+    if (success) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Lead updated successfully.')),
+      );
+
+      return;
+    }
+
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          widget.viewModel.errorMessage ?? 'Unable to update lead.',
+        ),
+      ),
+    );
   }
 }
 

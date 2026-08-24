@@ -76,4 +76,37 @@ final class ApiLeadService implements LeadService {
 
     return Map<String, dynamic>.from(decoded);
   }
+
+  @override
+  Future<Lead> updateLead({
+    required String token,
+    required int id,
+    required LeadStatus status,
+    required String? message,
+  }) async {
+    final uri = Uri.parse('${AppConfig.apiBaseUrl}/leads/$id');
+
+    final response = await _client.patch(
+      uri,
+      headers: {..._headers(token), 'Content-Type': 'application/json'},
+      body: jsonEncode({'status': status.value, 'message': message}),
+    );
+
+    final body = _decodeBody(response.body);
+
+    if (_isSuccessful(response.statusCode)) {
+      final data = body['data'];
+
+      if (data is! Map) {
+        throw const ApiException(message: 'Unexpected lead response.');
+      }
+
+      return Lead.fromJson(Map<String, dynamic>.from(data));
+    }
+
+    throw ApiException(
+      message: body['message']?.toString() ?? 'Unable to update lead.',
+      statusCode: response.statusCode,
+    );
+  }
 }
