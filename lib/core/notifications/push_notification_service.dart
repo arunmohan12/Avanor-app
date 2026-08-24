@@ -5,21 +5,42 @@ import 'package:flutter/foundation.dart';
 
 import '../storage/secure_storage.dart';
 import 'device_token_api_service.dart';
+import 'local_notification_service.dart';
 
 final class PushNotificationService {
   PushNotificationService(
     this._messaging,
     this._deviceTokenApiService,
     this._secureStorage,
+    this._localNotificationService,
   );
 
   final FirebaseMessaging _messaging;
   final DeviceTokenApiService _deviceTokenApiService;
   final SecureStorage _secureStorage;
+  final LocalNotificationService _localNotificationService;
+
+  final StreamController<int> _leadTapController =
+      StreamController<int>.broadcast();
 
   Future<void>? _initializationFuture;
+
   StreamSubscription<String>? _tokenRefreshSubscription;
+  StreamSubscription<RemoteMessage>? _foregroundMessageSubscription;
+  StreamSubscription<RemoteMessage>? _messageOpenedSubscription;
+
   bool _permissionGranted = false;
+
+  int? _pendingLeadId;
+
+  Stream<int> get leadTapStream => _leadTapController.stream;
+
+  int? takePendingLeadId() {
+    final leadId = _pendingLeadId;
+    _pendingLeadId = null;
+
+    return leadId;
+  }
 
   Future<void> initialize() {
     return _initializationFuture ??= _initialize();
@@ -36,6 +57,35 @@ final class PushNotificationService {
         settings.authorizationStatus == AuthorizationStatus.authorized ||
         settings.authorizationStatus == AuthorizationStatus.provisional;
 
+    await _localNotificationService.initialize(onLeadTap: _emitLeadTap);
+
+    _foregroundMessageSubscription = FirebaseMessaging.onMessage.listen((
+      message,
+    ) async {
+      final notification = message.notification;
+      final leadId = _extractLeadId(message);
+
+      if (notification == null || leadId == null) {
+        return;
+      }
+
+      await _localNotificationService.showLeadNotification(
+        title: notification.title ?? 'New Lead Received',
+        body: notification.body ?? 'A new enquiry has been received on Avanor.',
+        leadId: leadId,
+      );
+    });
+
+    _messageOpenedSubscription = FirebaseMessaging.onMessageOpenedApp.listen(
+      _handleRemoteNotificationTap,
+    );
+
+    final initialMessage = await _messaging.getInitialMessage();
+
+    if (initialMessage != null) {
+      _handleRemoteNotificationTap(initialMessage);
+    }
+
     _tokenRefreshSubscription = _messaging.onTokenRefresh.listen((token) async {
       try {
         await _registerToken(token);
@@ -44,6 +94,33 @@ final class PushNotificationService {
         debugPrintStack(stackTrace: stackTrace);
       }
     });
+  }
+
+  void _handleRemoteNotificationTap(RemoteMessage message) {
+    final leadId = _extractLeadId(message);
+
+    if (leadId == null) {
+      return;
+    }
+
+    _emitLeadTap(leadId);
+  }
+
+  int? _extractLeadId(RemoteMessage message) {
+    if (message.data['type'] != 'lead') {
+      return null;
+    }
+
+    return int.tryParse(message.data['lead_id']?.toString() ?? '');
+  }
+
+  void _emitLeadTap(int leadId) {
+    if (_leadTapController.hasListener) {
+      _leadTapController.add(leadId);
+      return;
+    }
+
+    _pendingLeadId = leadId;
   }
 
   Future<void> registerCurrentDevice() async {
@@ -112,5 +189,8 @@ final class PushNotificationService {
 
   Future<void> dispose() async {
     await _tokenRefreshSubscription?.cancel();
+    await _foregroundMessageSubscription?.cancel();
+    await _messageOpenedSubscription?.cancel();
+    await _leadTapController.close();
   }
 }
