@@ -18,9 +18,12 @@ class LoginViewModel extends ChangeNotifier {
     _errorMessage = null;
 
     try {
-      await _authRepository.signIn(email: email, password: password);
+      final session = await _authRepository.signIn(
+        email: email,
+        password: password,
+      );
 
-      return true;
+      return session.accessToken.isNotEmpty;
     } catch (_) {
       _errorMessage = 'Unable to sign in. Please try again.';
       return false;

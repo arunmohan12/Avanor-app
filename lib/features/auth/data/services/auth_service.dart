@@ -1,3 +1,5 @@
+import '../models/auth_session.dart';
+
 abstract interface class AuthService {
-  Future<void> signIn({required String email, required String password});
+  Future<AuthSession> signIn({required String email, required String password});
 }
