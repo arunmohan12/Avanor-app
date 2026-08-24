@@ -6,6 +6,7 @@ import '../../../../core/config/app_config.dart';
 import '../../../../core/network/api_exception.dart';
 import '../models/auth_session.dart';
 import 'auth_service.dart';
+import '../models/auth_user.dart';
 
 final class ApiAuthService implements AuthService {
   ApiAuthService(this._client);
@@ -52,5 +53,47 @@ final class ApiAuthService implements AuthService {
     }
 
     return decoded;
+  }
+
+  @override
+  Future<AuthUser> getCurrentUser({required String token}) async {
+    final uri = Uri.parse('${AppConfig.apiBaseUrl}/user');
+
+    final response = await _client.get(
+      uri,
+      headers: {'Accept': 'application/json', 'Authorization': 'Bearer $token'},
+    );
+
+    final body = _decodeBody(response.body);
+
+    if (response.statusCode >= 200 && response.statusCode < 300) {
+      return AuthUser.fromJson(body['user'] as Map<String, dynamic>);
+    }
+
+    throw ApiException(
+      message: body['message'] as String? ?? 'Session is no longer valid.',
+      statusCode: response.statusCode,
+    );
+  }
+
+  @override
+  Future<void> logout({required String token}) async {
+    final uri = Uri.parse('${AppConfig.apiBaseUrl}/logout');
+
+    final response = await _client.post(
+      uri,
+      headers: {'Accept': 'application/json', 'Authorization': 'Bearer $token'},
+    );
+
+    if (response.statusCode >= 200 && response.statusCode < 300) {
+      return;
+    }
+
+    final body = _decodeBody(response.body);
+
+    throw ApiException(
+      message: body['message'] as String? ?? 'Unable to log out.',
+      statusCode: response.statusCode,
+    );
   }
 }
