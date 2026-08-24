@@ -1,3 +1,4 @@
+import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
@@ -9,6 +10,11 @@ import '../../features/home/presentation/screens/home_screen.dart';
 import '../../features/leads/presentation/screens/leads_screen.dart';
 import '../shell/app_shell.dart';
 import 'app_routes.dart';
+
+import '../../features/leads/data/repositories/lead_repository.dart';
+import '../../features/leads/presentation/screens/lead_detail_screen.dart';
+import '../../features/leads/presentation/view_models/lead_detail_view_model.dart';
+import '../../features/leads/presentation/view_models/lead_list_view_model.dart';
 
 GoRouter createAppRouter(AuthSessionViewModel authSession) {
   return GoRouter(
@@ -60,7 +66,37 @@ GoRouter createAppRouter(AuthSessionViewModel authSession) {
             routes: [
               GoRoute(
                 path: AppRoutes.leads,
-                builder: (context, state) => const LeadsScreen(),
+                builder: (context, state) {
+                  return ChangeNotifierProvider(
+                    create: (context) =>
+                        LeadListViewModel(context.read<LeadRepository>())
+                          ..loadInitial(),
+                    child: const LeadsScreen(),
+                  );
+                },
+                routes: [
+                  GoRoute(
+                    path: ':leadId',
+                    builder: (context, state) {
+                      final leadId = int.tryParse(
+                        state.pathParameters['leadId'] ?? '',
+                      );
+
+                      if (leadId == null) {
+                        return const Scaffold(
+                          body: Center(child: Text('Invalid lead')),
+                        );
+                      }
+
+                      return ChangeNotifierProvider(
+                        create: (context) =>
+                            LeadDetailViewModel(context.read<LeadRepository>())
+                              ..load(leadId),
+                        child: const LeadDetailScreen(),
+                      );
+                    },
+                  ),
+                ],
               ),
             ],
           ),

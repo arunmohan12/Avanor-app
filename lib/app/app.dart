@@ -12,6 +12,10 @@ import '../features/auth/presentation/view_models/auth_session_view_model.dart';
 import 'routing/app_router.dart';
 import 'theme/app_theme.dart';
 
+import '../features/leads/data/repositories/lead_repository.dart';
+import '../features/leads/data/services/api_lead_service.dart';
+import '../features/leads/data/services/lead_service.dart';
+
 class AvanorApp extends StatelessWidget {
   const AvanorApp({super.key});
 
@@ -50,6 +54,18 @@ class AvanorApp extends StatelessWidget {
           create: (context) {
             return AuthSessionViewModel(context.read<AuthRepository>())
               ..initialize();
+          },
+        ),
+
+        ProxyProvider<http.Client, LeadService>(
+          update: (_, client, _) {
+            return ApiLeadService(client);
+          },
+        ),
+
+        ProxyProvider2<LeadService, SecureStorage, LeadRepository>(
+          update: (_, leadService, secureStorage, _) {
+            return LeadRepository(leadService, secureStorage);
           },
         ),
       ],
