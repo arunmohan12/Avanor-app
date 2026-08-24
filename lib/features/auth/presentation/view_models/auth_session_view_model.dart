@@ -42,9 +42,14 @@ class AuthSessionViewModel extends ChangeNotifier {
   }
 
   Future<void> logout() async {
-    await _authRepository.logout();
-
-    _status = AuthStatus.unauthenticated;
-    notifyListeners();
+    try {
+      await _authRepository.logout();
+    } catch (error, stackTrace) {
+      debugPrint('Logout failed: $error');
+      debugPrintStack(stackTrace: stackTrace);
+    } finally {
+      _status = AuthStatus.unauthenticated;
+      notifyListeners();
+    }
   }
 }

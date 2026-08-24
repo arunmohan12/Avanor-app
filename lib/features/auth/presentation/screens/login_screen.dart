@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
 import '../../../../app/routing/app_routes.dart';
+import '../view_models/auth_session_view_model.dart';
 import '../view_models/login_view_model.dart';
 
 class LoginScreen extends StatefulWidget {
@@ -33,9 +34,9 @@ class _LoginScreenState extends State<LoginScreen> {
       return;
     }
 
-    final viewModel = context.read<LoginViewModel>();
+    final loginViewModel = context.read<LoginViewModel>();
 
-    final success = await viewModel.signIn(
+    final success = await loginViewModel.signIn(
       email: _emailController.text.trim(),
       password: _passwordController.text,
     );
@@ -45,6 +46,8 @@ class _LoginScreenState extends State<LoginScreen> {
     }
 
     if (success) {
+      context.read<AuthSessionViewModel>().markAuthenticated();
+
       context.go(AppRoutes.home);
     }
   }
