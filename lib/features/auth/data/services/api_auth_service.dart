@@ -71,7 +71,7 @@ final class ApiAuthService implements AuthService {
     }
 
     throw ApiException(
-      message: body['message'] as String? ?? 'Session is no longer valid.',
+      message: body['message'] as String? ?? 'Session is invalid.',
       statusCode: response.statusCode,
     );
   }

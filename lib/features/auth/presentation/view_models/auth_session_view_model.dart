@@ -16,11 +16,22 @@ class AuthSessionViewModel extends ChangeNotifier {
   bool get isAuthenticated => _status == AuthStatus.authenticated;
 
   Future<void> initialize() async {
-    final hasSession = await _authRepository.hasStoredSession();
+    try {
+      final isAuthenticated = await _authRepository.restoreSession();
 
-    _status = hasSession
-        ? AuthStatus.authenticated
-        : AuthStatus.unauthenticated;
+      _status = isAuthenticated
+          ? AuthStatus.authenticated
+          : AuthStatus.unauthenticated;
+    } catch (error, stackTrace) {
+      debugPrint('Session validation failed: $error');
+      debugPrintStack(stackTrace: stackTrace);
+
+      final hasStoredToken = await _authRepository.hasStoredToken();
+
+      _status = hasStoredToken
+          ? AuthStatus.authenticated
+          : AuthStatus.unauthenticated;
+    }
 
     notifyListeners();
   }
