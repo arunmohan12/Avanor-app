@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 
 import '../../data/repositories/auth_repository.dart';
+import '../../../../core/network/api_exception.dart';
 
 class LoginViewModel extends ChangeNotifier {
   LoginViewModel(this._authRepository);
@@ -24,7 +25,13 @@ class LoginViewModel extends ChangeNotifier {
       );
 
       return session.accessToken.isNotEmpty;
-    } catch (_) {
+    } on ApiException catch (error) {
+      _errorMessage = error.message;
+      return false;
+    } catch (error, stackTrace) {
+      debugPrint('Login failed: $error');
+      debugPrintStack(stackTrace: stackTrace);
+
       _errorMessage = 'Unable to sign in. Please try again.';
       return false;
     } finally {

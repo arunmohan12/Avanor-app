@@ -5,7 +5,10 @@ import 'package:provider/provider.dart';
 import '../core/storage/secure_storage.dart';
 import '../features/auth/data/repositories/auth_repository.dart';
 import '../features/auth/data/services/auth_service.dart';
-import '../features/auth/data/services/fake_auth_service.dart';
+
+import 'package:http/http.dart' as http;
+
+import '../features/auth/data/services/api_auth_service.dart';
 import 'routing/app_router.dart';
 import 'theme/app_theme.dart';
 
@@ -25,8 +28,15 @@ class AvanorApp extends StatelessWidget {
             return SecureStorage(storage);
           },
         ),
-
-        Provider<AuthService>(create: (_) => FakeAuthService()),
+        Provider<http.Client>(
+          create: (_) => http.Client(),
+          dispose: (_, client) => client.close(),
+        ),
+        ProxyProvider<http.Client, AuthService>(
+          update: (_, client, _) {
+            return ApiAuthService(client);
+          },
+        ),
 
         ProxyProvider2<AuthService, SecureStorage, AuthRepository>(
           update: (_, authService, secureStorage, _) {
