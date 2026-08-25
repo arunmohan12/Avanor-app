@@ -57,8 +57,12 @@ final class PushNotificationService {
         settings.authorizationStatus == AuthorizationStatus.authorized ||
         settings.authorizationStatus == AuthorizationStatus.provisional;
 
-    await _localNotificationService.initialize(onLeadTap: _emitLeadTap);
-
+    try {
+      await _localNotificationService.initialize(onLeadTap: _emitLeadTap);
+    } catch (error, stackTrace) {
+      debugPrint('Unable to initialize local notifications: $error');
+      debugPrintStack(stackTrace: stackTrace);
+    }
     _foregroundMessageSubscription = FirebaseMessaging.onMessage.listen((
       message,
     ) async {

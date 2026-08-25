@@ -236,7 +236,7 @@ class _AppViewState extends State<_AppView> {
     return MaterialApp.router(
       debugShowCheckedModeBanner: false,
       title: 'Avanor',
-      theme: AppTheme.light,
+      theme: AppTheme.dark,
       darkTheme: AppTheme.dark,
       themeMode: ThemeMode.system,
       routerConfig: _router!,
